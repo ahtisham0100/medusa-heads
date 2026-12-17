@@ -14,26 +14,39 @@
 <meta name="theme-color" content="#1f423e">
 <link rel="preload" as="image" href="assets/landing-oh-echo.jpg">
 <style>
-:root{--art:url("assets/landing-oh-echo.jpg")}
 *{box-sizing:border-box}
-html,body{margin:0;background:#1f423e}
-/* Whole artwork, never cropped. A blurred copy fills any space left around it. */
-.landing{position:relative;height:100vh;height:100dvh;overflow:hidden}
-.landing::before{content:"";position:absolute;inset:-60px;background:var(--art) center/cover;filter:blur(36px)}
-.panel{position:absolute;inset:0;background:var(--art) center/contain no-repeat}
+html,body{margin:0;background:#18332f}
+.hero{
+  position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;
+  display:grid;place-items:center;
+  background:linear-gradient(90deg,#40513c 0%,#173e38 20%,#18332f 55%,#986b43 85%,#b88a58 100%);
+}
+/* Box is exactly the size of the visible image, so the edge fades follow the artwork, not the screen. */
+.panel{width:min(100vw,100vh * 16 / 9);width:min(100vw,100dvh * 16 / 9);aspect-ratio:16/9}
+.hero-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+/* Wider than 16:9: gaps at the sides. The fades stop short of the lettering. */
+@media (min-aspect-ratio:16/9){
+  .panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 2.4%,#000 95%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 2.4%,#000 95%,transparent 100%)}
+}
+/* Narrower than 16:9: gaps above and below. */
+@media (max-aspect-ratio:16/9){
+  .panel{-webkit-mask-image:linear-gradient(transparent 0,#000 6%,#000 93%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 6%,#000 93%,transparent 100%)}
+}
+/* Exactly 16:9: the image fills the screen, so there is nothing to blend. */
+@media (aspect-ratio:16/9){.panel{-webkit-mask-image:none;mask-image:none}}
 .scene{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Phones: the same 1600x900 artwork in two stacked crops, so the lettering stays readable. */
-@media (max-width:700px) and (orientation:portrait){
-  .landing{height:auto;min-height:100vh;min-height:100dvh}
-  .landing::before{display:none}
-  .panel{position:static;aspect-ratio:585/790;background-size:calc(100% * 1600 / 585) auto;background-position:0 0}
-  .scene{display:block;aspect-ratio:1010/900;background:var(--art) 100% 0/calc(100% * 1600 / 1010) auto no-repeat}
+/* Portrait screens: the same artwork in two stacked parts, so the lettering stays readable. */
+@media (max-aspect-ratio:1/1){
+  .hero{display:block;height:auto;min-height:100vh;min-height:100dvh}
+  .panel{width:100%;aspect-ratio:585/790;overflow:hidden;-webkit-mask-image:none;mask-image:none}
+  .panel .hero-image{width:calc(100% * 1600 / 585);max-width:none;height:auto}
+  .scene{display:block;width:100%;height:auto;aspect-ratio:1010/900;object-fit:cover;object-position:100% 0}
 }
 </style>
 </head>
 <body>
-<main class="landing">
+<main class="hero">
 <div class="sr">
 <p>Medusa Heads</p>
 <h1>Oh, ECHO! We’re still getting our hands dirty.</h1>
@@ -41,8 +54,8 @@ html,body{margin:0;background:#1f423e}
 <p>Launching Spring 2027</p>
 <p>Many Heads. One Intelligence.</p>
 </div>
-<div class="panel" role="img" aria-label="Medusa, in overalls, pulls ECHO the robot out of a muddy hole on a futuristic building site."></div>
-<div class="scene" aria-hidden="true"></div>
+<div class="panel"><img class="hero-image" src="assets/landing-oh-echo.jpg" width="1600" height="900" alt="Medusa, in overalls, pulls ECHO the robot out of a muddy hole on a futuristic building site."></div>
+<img class="scene" src="assets/landing-oh-echo.jpg" width="1600" height="900" alt="">
 </main>
 </body>
 </html>
