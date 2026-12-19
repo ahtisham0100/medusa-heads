@@ -1,61 +1,53 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Medusa Heads — Launching Spring 2027</title>
-<meta name="description" content="Our Business Research Centre is under construction. Medusa Heads launches Spring 2027. Many Heads. One Intelligence.">
-<link rel="icon" href="assets/icons/favicon.ico?v=3" sizes="48x48">
-<link rel="icon" href="assets/icons/favicon.svg?v=3" type="image/svg+xml">
-<link rel="icon" href="assets/icons/favicon-32x32.png?v=3" type="image/png" sizes="32x32">
-<link rel="icon" href="assets/icons/favicon-16x16.png?v=3" type="image/png" sizes="16x16">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=3" sizes="180x180">
-<link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#1f423e">
-<link rel="preload" as="image" href="assets/landing-oh-echo.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medusa Heads | Launching Spring 2027</title>
+<meta name="description" content="Medusa Heads: AI research agents that find and verify your next B2B customers. Launching spring 2027.">
+<meta name="theme-color" content="#11191d">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;background:#18332f}
-.hero{
-  position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;
-  display:grid;place-items:center;
-  background:linear-gradient(90deg,#40513c 0%,#173e38 20%,#18332f 55%,#986b43 85%,#b88a58 100%);
-}
-/* Box is exactly the size of the visible image, so the edge fades follow the artwork, not the screen. */
-.panel{width:min(100vw,100vh * 16 / 9);width:min(100vw,100dvh * 16 / 9);aspect-ratio:16/9}
-.hero-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-/* Wider than 16:9: gaps at the sides. The fades stop short of the lettering. */
-@media (min-aspect-ratio:16/9){
-  .panel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 2.4%,#000 95%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 2.4%,#000 95%,transparent 100%)}
-}
-/* Narrower than 16:9: gaps above and below. */
-@media (max-aspect-ratio:16/9){
-  .panel{-webkit-mask-image:linear-gradient(transparent 0,#000 6%,#000 93%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 6%,#000 93%,transparent 100%)}
-}
-/* Exactly 16:9: the image fills the screen, so there is nothing to blend. */
-@media (aspect-ratio:16/9){.panel{-webkit-mask-image:none;mask-image:none}}
-.scene{display:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Portrait screens: the same artwork in two stacked parts, so the lettering stays readable. */
-@media (max-aspect-ratio:1/1){
-  .hero{display:block;height:auto;min-height:100vh;min-height:100dvh}
-  .panel{width:100%;aspect-ratio:585/790;overflow:hidden;-webkit-mask-image:none;mask-image:none}
-  .panel .hero-image{width:calc(100% * 1600 / 585);max-width:none;height:auto}
-  .scene{display:block;width:100%;height:auto;aspect-ratio:1010/900;object-fit:cover;object-position:100% 0}
-}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#11191d;color:#ede6da;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+  a{color:#f2a766}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 40px}
+  header{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 20px;text-align:center}
+  .word{font-family:Georgia,'Times New Roman',serif;letter-spacing:.16em;color:#f2a766;font-size:20px}
+  .tag{font-size:10px;letter-spacing:.24em;color:#9aa7ae}
+  .hero{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #2a3940}
+  .copy{max-width:720px;margin:28px auto 0;text-align:center}
+  h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(24px,3.4vw,34px);margin:0 0 10px;color:#ede6da}
+  p.lead{margin:0 0 24px;color:#c9bfb0;font-size:17px}
+  .btn{display:inline-block;background:#f2a766;color:#11191d;text-decoration:none;font-weight:700;letter-spacing:.03em;padding:14px 26px;border-radius:10px;min-height:48px}
+  .btn:hover,.btn:focus{background:#f7c08f;color:#11191d}
+  .mail{margin-top:12px;font-size:14px;color:#9aa7ae}
+  footer{margin-top:48px;padding-top:18px;border-top:1px solid #2a3940;font-size:12px;color:#9aa7ae;text-align:center}
 </style>
 </head>
 <body>
-<main class="hero">
-<div class="sr">
-<p>Medusa Heads</p>
-<h1>Oh, ECHO! We’re still getting our hands dirty.</h1>
-<p>Our Business Research Centre is under construction. ECHO is digging a little deeper than expected.</p>
-<p>Launching Spring 2027</p>
-<p>Many Heads. One Intelligence.</p>
+<div class="wrap">
+  <header>
+    <span class="word">MEDUSA HEADS</span>
+    <span class="tag">INTELLIGENT OPPORTUNITY HUNTER</span>
+  </header>
+
+  <main>
+    <img class="hero" src="oh-echo.jpg" width="1672" height="941"
+      alt="Oh, Echo! We're still getting our hands dirty. Our Business Research Centre is under construction and Echo the robot is digging a little deeper than expected, while Medusa pulls him out of the mud. Launching spring 2027. Many Heads. One Intelligence.">
+
+    <div class="copy">
+      <h1>AI research agents that find and verify your next B2B customers.</h1>
+      <p class="lead">We're building Medusa Heads now and launching in spring 2027. Want early access? Say hello.</p>
+      <a class="btn" href="mailto:hello@medusaheads.com?subject=Medusa%20Heads%20early%20access">Email hello@medusaheads.com</a>
+      <div class="mail">Or write to <a href="mailto:hello@medusaheads.com">hello@medusaheads.com</a></div>
+    </div>
+  </main>
+
+  <footer>
+    Medusa Heads is a trading name of Blueprint Code AI Ltd, registered in England and Wales, company no. [COMPANY NUMBER].
+    Registered office: [REGISTERED OFFICE ADDRESS].<br>
+    &copy; 2026 Blueprint Code AI Ltd. Many Heads. One Intelligence.
+  </footer>
 </div>
-<div class="panel"><img class="hero-image" src="assets/landing-oh-echo.jpg" width="1600" height="900" alt="Medusa, in overalls, pulls ECHO the robot out of a muddy hole on a futuristic building site."></div>
-<img class="scene" src="assets/landing-oh-echo.jpg" width="1600" height="900" alt="">
-</main>
 </body>
 </html>

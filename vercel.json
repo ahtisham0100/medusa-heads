@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/((?!oh-echo\\.jpg$|favicon\\.ico$|bimi\\.svg$|site\\.webmanifest$|assets/icons/).+)",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}
