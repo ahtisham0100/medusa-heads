@@ -1,9 +1,8 @@
 {
-  "redirects": [
+  "headers": [
     {
-      "source": "/((?!oh-echo\\.jpg$|favicon\\.ico$|bimi\\.svg$|site\\.webmanifest$|assets/icons/).+)",
-      "destination": "/",
-      "permanent": false
+      "source": "/(.+)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]
 }
