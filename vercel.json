@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/intelligence-office.html", "destination": "https://greek-gods.io", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
