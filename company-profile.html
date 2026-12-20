@@ -426,7 +426,7 @@ function panel(){
     </button>
     ${S.openHead === 'ph' ? `<div class="feats" role="radiogroup" aria-label="Prospect Hunter depth">${DEPTHS.map((d,i) => {
       const held = i <= heldR, diff = d.coins - depthOf(S.depth).coins;
-      const price = held ? (i === heldR ? 'Held' : 'Included') : (d.coins === 0 ? 'Free' : coins(diff) + (heldR > 0 ? '<small>upgrade</small>' : ''));
+      const price = held ? (i === heldR ? 'Held' : 'Included') : (d.coins === 0 ? 'Free' : '+' + coins(diff) + (heldR > 0 ? '<small>upgrade</small>' : ''));
       return `<button type="button" class="feat ${held ? 'held' : ''}" role="radio" aria-checked="${S.depthSel === d.id}" data-depth="${d.id}">
         <span class="dot"></span><span style="flex:1"><span class="n">${d.name}</span><span class="d">${d.desc}</span></span><span class="p">${price}</span></button>`;
     }).join('')}</div>` : ''}
