@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Allow and block decisions (Z.E.U.S.) and supplier gates</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Allow and block decisions (Z.E.U.S.) and supplier gates</h1>
+<dl><dt>Tracker rows</dt><dd>1A.4, 1B.4</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/02-allow-block.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:07:20Z</dd></dl>
+<h2>What was tested</h2><p>The supplier switches as shipped, the emergency stop on one supplier, opted-out companies, a refused upgrade, live payment keys, live mode, and which decisions reach the audit log.</p>
+<h2>Result</h2><p>Hunter, ZeroBounce and Coresignal are blocked as shipped, and Coresignal needs a second switch. Opted-out companies, unpaid upgrades and live keys are refused.</p>
+<h2>Gaps found</h2><ul><li>There is no single policy engine. In the code, &quot;Zeus&quot; is the company data store.</li><li>Only opt-outs and emergency stops are audited here. Blocked supplier calls, blocked deliveries, refused upgrades and report downloads are not.</li><li>Live mode still builds the mock hunt engine, so the portal cannot run a live hunt.</li></ul>
+<h2>What this does not prove</h2><p>It does not prove any live supplier call, supplier rights or keys. None was made.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 02-allow-block">command:  npx tsx proofs/scripts/02-allow-block.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:07:20Z
+node:     v25.9.0
+----- output -----
+
+== Switches as shipped in config
+   gates: {&quot;vendors_enabled&quot;:false,&quot;l04_release&quot;:false,&quot;vendor_checks_before_release&quot;:true,&quot;coresignal_enabled&quot;:false,&quot;personal_data_release&quot;:false}
+   public registers: {&quot;vat&quot;:false,&quot;fca&quot;:false,&quot;cqc&quot;:false,&quot;fsa&quot;:false}
+   payments and sign-up: {&quot;live_payments&quot;:false,&quot;public_signup&quot;:false}
+
+== Acquisition: which suppliers may a run call?
+   as shipped: {&quot;hunter&quot;:&quot;blocked&quot;,&quot;zerobounce&quot;:&quot;blocked&quot;,&quot;coresignal&quot;:&quot;blocked&quot;,&quot;mx&quot;:&quot;allowed&quot;}
+   [MET    ] Hunter, ZeroBounce and Coresignal are blocked as shipped
+   paid suppliers on: {&quot;hunter&quot;:&quot;allowed&quot;,&quot;zerobounce&quot;:&quot;allowed&quot;,&quot;coresignal&quot;:&quot;blocked&quot;,&quot;mx&quot;:&quot;allowed&quot;}
+   [MET    ] Coresignal still needs its own switch
+   all on, emergency stop on Hunter: {&quot;hunter&quot;:&quot;blocked&quot;,&quot;zerobounce&quot;:&quot;allowed&quot;,&quot;coresignal&quot;:&quot;allowed&quot;,&quot;mx&quot;:&quot;allowed&quot;}
+   [MET    ] the emergency stop on one supplier blocks only that supplier
+
+== Processing, upgrade and delivery
+   company  | outcome | coins
+   99000009 | charged | 3    
+   99000012 | charged | 3    
+   [MET    ] an opted-out company is not delivered or charged
+   [MET    ] a Verified lead without enough Coins is blocked -&gt; out of Coins
+
+== Payments
+   [MET    ] a live Stripe key is refused -&gt; refused: STRIPE_KEY_REFUSED Live Stripe key refused: payments are in test mode (gates.live_payments is false)
+
+== Live mode
+   [MET    ] Competitor Watch refuses live mode -&gt; refused: WATCH_LIVE_OFF (HTTP 503) Live Watch sources are not switched on in this beta
+   Watch adapters as shipped: {&quot;mode&quot;:null,&quot;wayback&quot;:true,&quot;meta_ads&quot;:false,&quot;keepa&quot;:false,&quot;dataforseo&quot;:false,&quot;trustpilot&quot;:false,&quot;firecrawl&quot;:false,&quot;ch_streaming&quot;:false,&quot;director_companies&quot;:false}
+   [NOT MET] live mode uses a live hunt engine -&gt; createPortalRuntime builds MockHuntEngine in both modes
+
+== Audit trail: is each decision written down?
+   action      | target         
+   opt_out     | company        
+   opt_out     | company        
+   kill_switch | provider:hunter
+   [MET    ] an opt-out is audited
+   [MET    ] an emergency stop is audited
+   [NOT MET] a blocked supplier call is audited
+   [NOT MET] a blocked delivery of an opted-out company is audited
+   [NOT MET] a refused upgrade (no Coins) is audited
+   [NOT MET] an allowed delivery or report download is audited
+   hunt row keeps the stop reason: {&quot;status&quot;:&quot;stopped&quot;,&quot;stop_reason&quot;:&quot;out of Coins&quot;}
+
+== Is there one policy engine with the named checkpoints? (search of the source files)
+   source files searched: 189
+   [NOT MET] a policy engine or policy checkpoint exists -&gt; []
+   files named or describing &quot;Zeus&quot; as a store: [&quot;commands/platform.ts&quot;,&quot;commands/standard.ts&quot;,&quot;e2e/watch-e2e.ts&quot;,&quot;watch/portal.ts&quot;,&quot;standard/mock/world.ts&quot;,&quot;standard/zeus/store.ts&quot;]
+
+RESULT: 9 check(s) met, 6 not met
+----- end -----
+finished: 2026-12-23T08:07:41Z
+exit code: 0
+</pre></main></body></html>

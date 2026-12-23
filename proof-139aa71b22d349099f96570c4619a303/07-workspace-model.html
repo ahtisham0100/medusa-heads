@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Workspace and membership model</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Workspace and membership model</h1>
+<dl><dt>Tracker rows</dt><dd>1A.2</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/07-workspace-model.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:07:42Z</dd></dl>
+<h2>What was tested</h2><p>The database built from the migrations, and the rows made by one new account.</p>
+<h2>Result</h2><p>Sign-up creates a user, one workspace and an owner membership.</p>
+<h2>Gaps found</h2><ul><li>There is no organisation record and no account classification.</li><li>Nobody can be added to a workspace.</li><li>Membership roles are stored but not used by the portal.</li></ul>
+<h2>What this does not prove</h2><p>It shows the model on a new database, not a migration of existing customers.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 07-workspace-model">command:  npx tsx proofs/scripts/07-workspace-model.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:07:42Z
+node:     v25.9.0
+----- output -----
+
+== Database built from the migrations in src/platform/migrations.ts
+   id | name      
+   1  | platform  
+   2  | commercial
+   3  | portal    
+   4  | watch     
+   tables: [&quot;alert&quot;,&quot;app_user&quot;,&quot;audit_log&quot;,&quot;backup_drill&quot;,&quot;calibration&quot;,&quot;challenge&quot;,&quot;coin_ledger&quot;,&quot;contact_vault&quot;,&quot;cost_event&quot;,&quot;credit_interest&quot;,&quot;delivery&quot;,&quot;feedback&quot;,&quot;free_sample&quot;,&quot;head&quot;,&quot;head_entitlement&quot;,&quot;hunt&quot;,&quot;invite&quot;,&quot;job&quot;,&quot;kill_switch&quot;,&quot;membership&quot;,&quot;purchase&quot;,&quot;recovery_code&quot;,&quot;schema_migrations&quot;,&quot;stripe_event&quot;,&quot;subscription&quot;,&quot;suppression&quot;,&quot;user_session&quot;,&quot;watch_alert&quot;,&quot;watch_allowance&quot;,&quot;watch_competitor&quot;,&quot;watch_head&quot;,&quot;watch_link&quot;,&quot;watch_output&quot;,&quot;watch_settings&quot;,&quot;workspace&quot;]
+   app_user: id text, email text, password_hash text, role text, totp_sealed text, totp_enabled boolean, totp_last_step bigint, failed_attempts integer, locked_until timestamp with time zone, created_at timestamp with time zone
+   workspace: id text, name text, created_at timestamp with time zone
+   membership: user_id text, workspace_id text, role text
+   invite: code text, created_by text, used_by text, used_at timestamp with time zone
+
+== A new account
+   membership_role | workspace       | user_role
+   owner           | New Account Ltd | member   
+   [MET    ] sign-up creates one default workspace with the person as owner
+
+== What the tracker also asks for
+   [NOT MET] an organisation record exists apart from the workspace
+   [NOT MET] accounts carry a classification (type, segment or status)
+   membership role accepts any text: ALLOWED
+   files that touch membership: [&quot;src/core/change-classifier.ts&quot;,&quot;src/portal/auth.ts&quot;,&quot;src/watch/outputs.ts&quot;]
+   [NOT MET] the membership role is used to decide what a person may do in the portal -&gt; {&quot;files_reading_it&quot;:[&quot;src/watch/outputs.ts&quot;]}
+   [NOT MET] there is a way to add a second person to a workspace -&gt; membership rows are written in 1 place(s): sign-up
+
+RESULT: 1 check(s) met, 4 not met
+----- end -----
+finished: 2026-12-23T08:08:03Z
+exit code: 0
+</pre></main></body></html>

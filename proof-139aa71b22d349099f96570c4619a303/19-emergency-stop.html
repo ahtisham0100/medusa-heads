@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Emergency stop during a run</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Emergency stop during a run</h1>
+<dl><dt>Tracker rows</dt><dd>Ops.2</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/19-emergency-stop.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:48Z</dd></dl>
+<h2>What was tested</h2><p>The stop is pressed after the second lead of a hunt. New hunts, Competitor Watch and its emails are tried while it is on.</p>
+<h2>Result</h2><p>No lead was delivered or charged after the stop, Coins match deliveries, the stop is audited, and new hunts are refused.</p>
+<h2>Gaps found</h2><ul><li>Supplier calls had already finished: the engine looks up every company before the first lead is charged.</li><li>Competitor Watch keeps running, and its customer emails still go out.</li><li>A stop on one supplier does not reach a hunt already running.</li></ul>
+<h2>What this does not prove</h2><p>Emails went to a test mailbox. No live supplier was involved.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 19-emergency-stop">command:  npx tsx proofs/scripts/19-emergency-stop.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:48Z
+node:     v25.9.0
+----- output -----
+
+== 1. Stop pressed after the second lead of a running hunt
+   hunt: {&quot;status&quot;:&quot;stopped&quot;,&quot;reason&quot;:&quot;kill switch&quot;,&quot;delivered&quot;:2,&quot;coins&quot;:2}
+   id | type   | bucket | coins | reason                 | refund_of | by    
+   1  | grant  | coins  | 50    | test                   | null      | system
+   2  | charge | coins  | -1    | Standard lead 99100002 | null      | system
+   3  | charge | coins  | -1    | Standard lead 99100004 | null      | system
+   [MET    ] no lead is delivered or charged after the stop
+   [MET    ] Coins charged equal leads delivered
+   action      | target | data                                           
+   kill_switch | global | {&quot;reason&quot;:&quot;proof: mid-run stop&quot;,&quot;blocked&quot;:true}
+   [MET    ] the stop is in the audit log and raised an alert
+   supplier calls made by the hunt: {&quot;calls&quot;:{&quot;accounts&quot;:40,&quot;psc&quot;:40,&quot;page_fetch&quot;:280,&quot;freshness&quot;:12},&quot;companies&quot;:40}
+   [NOT MET] supplier calls stop when the switch is pressed -&gt; all companies had already been looked up before the first lead was charged
+   the portal&#x27;s own hunt engine, page reads: {&quot;before_the_first_lead&quot;:71,&quot;in_total&quot;:71}
+
+== 2. While the stop is on
+   [MET    ] start a new hunt -&gt; refused: KILL_SWITCH (HTTP 503) Hunts are paused by operations
+
+== 3. Does the same stop halt Competitor Watch and its emails?
+   [NOT MET] reading a new competitor is refused -&gt; ALLOWED
+   [NOT MET] scheduled Watch checks do not run -&gt; {&quot;jobs_run&quot;:23}
+   [NOT MET] no customer email goes out -&gt; {&quot;emails&quot;:2,&quot;kinds&quot;:[&quot;watch_digest&quot;,&quot;watch_briefing&quot;]}
+
+== 4. Payments while stopped
+   a paid invoice event: 100 coins granted
+
+== 5. Stop on one supplier during a run
+   [NOT MET] a supplier switched off mid-run is blocked at once -&gt; the running hunt keeps the list it read at the start
+
+RESULT: 4 check(s) met, 5 not met
+----- end -----
+finished: 2026-12-23T08:09:15Z
+exit code: 0
+</pre></main></body></html>

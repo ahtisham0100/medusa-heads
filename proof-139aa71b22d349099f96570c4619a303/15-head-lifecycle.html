@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Head lifecycle</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Head lifecycle</h1>
+<dl><dt>Tracker rows</dt><dd>1C.1</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/15-head-lifecycle.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:27Z</dd></dl>
+<h2>What was tested</h2><p>Save, reopen in a new login, preview, approve, edit, and approve again. The stored records are printed.</p>
+<h2>Result</h2><p>A Head is saved, reopened and linked to its purchase. An edit stays a draft while the approved version keeps running.</p>
+<h2>Gaps found</h2><ul><li>A hunt already in the queue runs the newer version if the Head is approved again, while its record names the older one.</li><li>Older versions are not kept.</li><li>A Head cannot scan on a schedule.</li><li>The portal has no edit form for a saved Head.</li></ul>
+<h2>What this does not prove</h2><p>Editing was tested in the services, not in a browser.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 15-head-lifecycle">command:  npx tsx proofs/scripts/15-head-lifecycle.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:27Z
+node:     v25.9.0
+----- output -----
+
+== 1. Save, reopen in a new login
+   name                            | version | status | approved_version | approved_copy
+   UK home-cinema and AV retailers | 1       | draft  | null             | false        
+   [MET    ] the Head is there after logging in again
+
+== 2. Preview, mark, approve
+   [MET    ] approve without a preview -&gt; refused: NOT_CALIBRATED (HTTP 400) Calibrate this version before approving it
+   preview companies: 4
+   [MET    ] approve without owning a Head -&gt; refused: HEAD_PURCHASE_REQUIRED (HTTP 402) Buy a Head (£19.99) or a Challenge to approve it
+   name                            | version | status   | approved_version | approved_copy
+   UK home-cinema and AV retailers | 1       | approved | 1                | true         
+   source   | linked_to_head | used
+   purchase | true           | true
+   [MET    ] ownership is recorded and linked to this Head
+   [MET    ] approve a second Head on one purchase -&gt; refused: HEAD_PURCHASE_REQUIRED (HTTP 402) Buy a Head (£19.99) or a Challenge to approve it
+
+== 3. Edit
+   name         | version | status     | approved_version | approved_copy
+   Second Head  | 1       | calibrated | null             | false        
+   Renamed Head | 2       | draft      | 1                | true         
+   [MET    ] the approved version keeps running while the edit is a draft
+   a hunt started now uses version: 1
+   [NOT MET] a queued hunt runs the version it was started with -&gt; {&quot;hunt_says&quot;:1,&quot;version_used&quot;:2}
+   [NOT MET] earlier approved versions are kept -&gt; only the current and the last approved version are stored
+
+== 4. Observation
+   [NOT MET] a saved Head can be set to scan on a schedule -&gt; [&quot;id&quot;,&quot;workspace_id&quot;,&quot;name&quot;,&quot;version&quot;,&quot;spec&quot;,&quot;status&quot;,&quot;approved_version&quot;,&quot;approved_spec&quot;,&quot;approved_at&quot;,&quot;created_at&quot;,&quot;updated_at&quot;]
+
+RESULT: 6 check(s) met, 3 not met
+----- end -----
+finished: 2026-12-23T08:08:46Z
+exit code: 0
+</pre></main></body></html>

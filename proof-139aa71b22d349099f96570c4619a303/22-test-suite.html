@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Existing automated tests, build and end-to-end run</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Existing automated tests, build and end-to-end run</h1>
+<dl><dt>Tracker rows</dt><dd>Gate</dd><dt>Command</dt><dd><code>see each output</code></dd>
+<dt>Code version</dt><dd><code>b9f1eed2fb74a08046e8717c633f2dad02c7800e</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T07:50:25Z</dd></dl>
+<h2>What was tested</h2><p>The product&#x27;s own checks on unchanged code: types, code style, all tests in three parts, the portal build, and the mock end-to-end command.</p>
+<h2>Result</h2><p>696 tests ran: 695 passed and 1 timed out while the parts ran side by side. Run again on its own, that file gave: 46 passed (46).</p>
+<h2>Gaps found</h2><ul><li>The timed-out test takes longer than its 60-second limit on a busy computer.</li></ul>
+<h2>What this does not prove</h2><p>These tests use mock data. The project asks for Node 22; this computer ran Node 25.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><h3>npx tsc --noEmit</h3><pre tabindex="0" aria-label="Output of base-typecheck">command:  npx tsc --noEmit
+commit:   b9f1eed2fb74a08046e8717c633f2dad02c7800e
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T07:50:25Z
+node:     v25.9.0
+----- output -----
+----- end -----
+finished: 2026-12-23T07:51:38Z
+exit code: 0
+</pre><h3>npx eslint src test apps/portal</h3><pre tabindex="0" aria-label="Output of base-lint">command:  npx eslint src test apps/portal
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:10:51Z
+node:     v25.9.0
+----- output -----
+----- end -----
+finished: 2026-12-23T08:11:47Z
+exit code: 0
+</pre><h3>npx vitest run --shard=1/3 --maxWorkers=3</h3><p class="muted">1 redaction(s), each marked in the text.</p><pre tabindex="0" aria-label="Output of base-tests-part1">command:  npx vitest run --shard=1/3 --maxWorkers=3
+commit:   b9f1eed2fb74a08046e8717c633f2dad02c7800e
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T07:50:25Z
+node:     v25.9.0
+----- output -----
+
+ RUN  v5.0.5 [REDACTED: local path]
+
+ ❯ test/eval/eval.test.ts (46 tests | 1 failed) 139470ms
+   ❯ eval tooling on mock hunts (v1, v2 and a v2 rerun) (3)
+     × blind sheets leak no run, version or lead id; the key maps every row; seeds are repeatable 68644ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/eval/eval.test.ts &gt; eval tooling on mock hunts (v1, v2 and a v2 rerun) &gt; blind sheets leak no run, version or lead id; the key maps every row; seeds are repeatable
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+ ❯ test/eval/eval.test.ts:408:3
+    406|   }
+    407|
+    408|   it(&#x27;blind sheets leak no run, version or lead id; the key maps every…
+       |   ^
+    409|     const p = await pilot();
+    410|     const [file] = ratingSheetCommand(p.cfg, { runIds: p.runIds, seed:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 262 passed (263)
+   Start at  12:50:34
+   Duration  174.90s (tests 84%, import 12%, transform 3%)
+
+----- end -----
+finished: 2026-12-23T07:53:29Z
+exit code: 1
+</pre><h3>npx vitest run --shard=2/3 --maxWorkers=3</h3><p class="muted">1 redaction(s), each marked in the text.</p><pre tabindex="0" aria-label="Output of base-tests-part2">command:  npx vitest run --shard=2/3 --maxWorkers=3
+commit:   b9f1eed2fb74a08046e8717c633f2dad02c7800e
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T07:50:25Z
+node:     v25.9.0
+----- output -----
+
+ RUN  v5.0.5 [REDACTED: local path]
+
+
+ Test Files  17 passed (17)
+      Tests  226 passed (226)
+   Start at  12:50:34
+   Duration  242.73s (tests 74%, import 23%, transform 3%)
+
+----- end -----
+finished: 2026-12-23T07:54:37Z
+exit code: 0
+</pre><h3>npx vitest run --shard=3/3 --maxWorkers=3</h3><p class="muted">1 redaction(s), each marked in the text.</p><pre tabindex="0" aria-label="Output of base-tests-part3">command:  npx vitest run --shard=3/3 --maxWorkers=3
+commit:   b9f1eed2fb74a08046e8717c633f2dad02c7800e
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T07:50:25Z
+node:     v25.9.0
+----- output -----
+
+ RUN  v5.0.5 [REDACTED: local path]
+
+
+ Test Files  17 passed (17)
+      Tests  207 passed (207)
+   Start at  12:50:34
+   Duration  153.99s (tests 77%, import 16%, transform 6%)
+
+----- end -----
+finished: 2026-12-23T07:53:08Z
+exit code: 0
+</pre><h3>npx vitest run test/eval/eval.test.ts</h3><p class="muted">1 redaction(s), each marked in the text.</p><pre tabindex="0" aria-label="Output of base-tests-retry-alone">command:  npx vitest run test/eval/eval.test.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:10:11Z
+node:     v25.9.0
+----- output -----
+
+ RUN  v5.0.5 [REDACTED: local path]
+
+
+ Test Files  1 passed (1)
+      Tests  46 passed (46)
+   Start at  13:10:15
+   Duration  35.21s (tests 96%, import 3%, transform 1%)
+
+----- end -----
+finished: 2026-12-23T08:10:50Z
+exit code: 0
+</pre><h3>bash proofs/portal-build.sh</h3><pre tabindex="0" aria-label="Output of portal-build">command:  bash proofs/portal-build.sh
+commit:   b9f1eed2fb74a08046e8717c633f2dad02c7800e
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:03:30Z
+node:     v25.9.0
+----- output -----
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 293ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 7.9s
+  Running TypeScript ...
+  Finished TypeScript in 9.5s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/2) ...
+✓ Generating static pages using 7 workers (2/2) in 253ms
+Turbopack build encountered 10 warnings:
+./dist/commands/platform.js:45:18
+Warning: Dynamic filesystem access causes tracing of the whole project
+  43 |     const db = o.skipDb ? null : await platformDb();
+  44 |     const file = process.env.MEDUSA_WATCH_ZEUS ?? WATCH_ZEUS_FILE;
+&gt; 45 |     const zeus = existsSync(file) ? ZeusStore.open(file) : null;
+     |                  ^^^^^^^^^^^^^^^^
+  46 |     try {
+  47 |         return await privacyPurge({
+  48 |             db,
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.existsSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/commands/platform.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/server.ts
+    ./apps/portal/app/leads/[id]/report/route.ts
+
+  Server Component:
+    ./dist/commands/platform.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/actions.ts
+    ./apps/portal/app/billing/page.tsx
+
+
+./dist/commercial/config.js:87:57
+Warning: Dynamic filesystem access causes tracing of the whole project
+  85 | ...RCIAL_CONFIG = path.join(PROJECT_ROOT, &#x27;config&#x27;, &#x27;commercial.yaml&#x27;);
+  86 | ...cialConfig(file = DEFAULT_COMMERCIAL_CONFIG) {
+&gt; 87 | ...ialConfig.safeParse(parseYaml(readFileSync(file, &#x27;utf8&#x27;)));
+     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  88 | ...
+  89 | ...ror(`Invalid commercial config ${file}`, {
+  90 | ....error.issues.map((i) =&gt; `${i.path.join(&#x27;.&#x27;)}: ${i.message}`),
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/commercial/config.js
+    ./dist/portal/runtime.js
+    ./dist/portal/index.js
+    ./apps/portal/app/leads/[id]/credit-interest/route.ts
+
+  Server Component:
+    ./dist/commercial/config.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/actions.ts
+    ./apps/portal/app/signup/page.tsx
+
+
+./dist/core/config.js:214:10
+Warning: Dynamic filesystem access causes tracing of the whole project
+  212 |     const env = PilotEnv.parse(procEnv);
+  213 |     const file = path.resolve(root, opts.configPath ?? env.PILOT_CONFIG ?? &#x27;config/pilot....
+&gt; 214 |     if (!existsSync(file))
+      |          ^^^^^^^^^^^^^^^^
+  215 |         throw new ConfigError(`Config file not found: ${file}`);
+  216 |     const raw = parseYaml(readFileSync(file, &#x27;utf8&#x27;));
+  217 |     applyEnvOverrides(raw, procEnv);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.existsSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/core/config.js
+    ./dist/watch/portal.js
+    ./apps/portal/app/watch/reports/[id]/route.ts
+
+  Server Component:
+    ./dist/core/config.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/server.ts
+    ./apps/portal/app/page.tsx
+
+
+./dist/core/config.js:216:27
+Warning: Dynamic filesystem access causes tracing of the whole project
+  214 |     if (!existsSync(file))
+  215 |         throw new ConfigError(`Config file not found: ${file}`);
+&gt; 216 |     const raw = parseYaml(readFileSync(file, &#x27;utf8&#x27;));
+      |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  217 |     applyEnvOverrides(raw, procEnv);
+  218 |     const parsed = PilotConfig.safeParse(raw);
+  219 |     if (!parsed.success) {
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/core/config.js
+    ./dist/watch/portal.js
+    ./apps/portal/app/watch/reports/[id]/route.ts
+
+  Server Component:
+    ./dist/core/config.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/server.ts
+    ./apps/portal/app/page.tsx
+
+
+./dist/standard/config.js:97:55
+Warning: Dynamic filesystem access causes tracing of the whole project
+   95 | export const DEFAULT_STANDARD_CONFIG = path.join(PROJECT_ROOT, &#x27;config&#x27;, &#x27;standard.yaml&#x27;);
+   96 | export function loadStandardConfig(file = DEFAULT_STANDARD_CONFIG) {
+&gt;  97 |     const parsed = StandardConfig.safeParse(parseYaml(readFileSync(file, &#x27;utf8&#x27;)));
+      |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   98 |     if (!parsed.success) {
+   99 |         throw new ConfigError(`Invalid Standard config ${file}`, {
+  100 |             issues: parsed.error.issues.map((i) =&gt; `${i.path.join(&#x27;.&#x27;)}: ${i.message}`),
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/standard/config.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/server.ts
+    ./apps/portal/app/leads/[id]/report/route.ts
+
+  Server Component:
+    ./dist/standard/config.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/actions.ts
+    ./apps/portal/app/billing/page.tsx
+
+
+./dist/standard/report/release-plan.js:40:51
+Warning: Dynamic filesystem access causes tracing of the whole project
+  38 | export const DEFAULT_RELEASE_PLAN = path.join(PROJECT_ROOT, &#x27;config&#x27;, &#x27;release-plan.yaml&#x27;);
+  39 | export function loadReleasePlan(file = DEFAULT_RELEASE_PLAN) {
+&gt; 40 |     const r = ReleasePlanFile.safeParse(parseYaml(readFileSync(file, &#x27;utf8&#x27;)));
+     |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  41 |     if (!r.success) {
+  42 |         throw new ConfigError(`Invalid release plan ${file}`, {
+  43 |             issues: r.error.issues.map((i) =&gt; `${i.path.join(&#x27;.&#x27;)}: ${i.message}`),
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/standard/report/release-plan.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/server.ts
+    ./apps/portal/app/watch/reports/[id]/route.ts
+
+  Server Component:
+    ./dist/standard/report/release-plan.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/actions.ts
+    ./apps/portal/app/settings/security/page.tsx
+
+
+./dist/standard/report/write.js:13:15
+Warning: Dynamic filesystem access causes tracing of the whole project
+  11 | /** True when Python with reportlab is available (PDF rendering, D-26). */
+  12 | export function pdfAvailable() {
+&gt; 13 |     const r = spawnSync(pythonCommand(), [&#x27;-c&#x27;, &#x27;import reportlab&#x27;], { encoding: &#x27;utf8&#x27; });
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  14 |     if (r.error)
+  15 |         return { ok: false, reason: `${pythonCommand()} not found` };
+  16 |     if (r.status !== 0)
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: child_process.spawnSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  Server Component:
+    ./dist/standard/report/write.js
+    ./dist/watch/portal.js
+    ./apps/portal/app/watch/alerts/page.tsx
+
+  App Route:
+    ./dist/standard/report/write.js
+    ./dist/watch/portal.js
+    ./dist/portal/index.js
+    ./apps/portal/app/billing/invoices/[number]/route.ts
+
+
+./dist/standard/report/write.js:21:15
+Warning: Dynamic filesystem access causes tracing of the whole project
+  19 | ...
+  20 | ...ion renderPdf(modelFile, pdfFile) {
+&gt; 21 | ...= spawnSync(pythonCommand(), [PDF_SCRIPT, modelFile, pdfFile], { encoding: &#x27;utf8&#x27; });
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  22 | ...ror || r.status !== 0)
+  23 | ...w new Error(`PDF render failed: ${r.error?.message ?? r.stderr.trim()}`);
+  24 | ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: child_process.spawnSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  Server Component:
+    ./dist/standard/report/write.js
+    ./dist/watch/portal.js
+    ./apps/portal/app/watch/alerts/page.tsx
+
+  App Route:
+    ./dist/standard/report/write.js
+    ./dist/watch/portal.js
+    ./dist/portal/index.js
+    ./apps/portal/app/billing/invoices/[number]/route.ts
+
+
+./dist/verified/config.js:92:55
+Warning: Dynamic filesystem access causes tracing of the whole project
+  90 | export const DEFAULT_VERIFIED_CONFIG = path.join(PROJECT_ROOT, &#x27;config&#x27;, &#x27;verified.yaml&#x27;);
+  91 | export function loadVerifiedConfig(file = DEFAULT_VERIFIED_CONFIG) {
+&gt; 92 |     const parsed = VerifiedConfig.safeParse(parseYaml(readFileSync(file, &#x27;utf8&#x27;)));
+     |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  93 |     if (!parsed.success) {
+  94 |         throw new ConfigError(`Invalid Verified config ${file}`, {
+  95 |             issues: parsed.error.issues.map((i) =&gt; `${i.path.join(&#x27;.&#x27;)}: ${i.message}`),
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/verified/config.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/server.ts
+    ./apps/portal/app/leads/[id]/report/route.ts
+
+  Server Component:
+    ./dist/verified/config.js
+    ./dist/portal/runtime.js
+    ./apps/portal/lib/actions.ts
+    ./apps/portal/app/billing/page.tsx
+
+
+./dist/watch/config.js:141:52
+Warning: Dynamic filesystem access causes tracing of the whole project
+  139 | export const DEFAULT_WATCH_CONFIG = path.join(PROJECT_ROOT, &#x27;config&#x27;, &#x27;watch.yaml&#x27;);
+  140 | export function loadWatchConfig(file = DEFAULT_WATCH_CONFIG) {
+&gt; 141 |     const parsed = WatchConfig.safeParse(parseYaml(readFileSync(file, &#x27;utf8&#x27;)));
+      |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  142 |     if (!parsed.success) {
+  143 |         throw new ConfigError(`Invalid watch config ${file}`, {
+  144 |             issues: parsed.error.issues.map((i) =&gt; `${i.path.join(&#x27;.&#x27;)}: ${i.message}`),
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), &#x27;data&#x27;, bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./dist/watch/config.js
+    ./dist/watch/portal.js
+    ./apps/portal/app/watch/reports/[id]/route.ts
+
+  Server Component:
+    ./dist/watch/config.js
+    ./dist/watch/link.js
+    ./dist/portal/index.js
+    ./apps/portal/app/heads/page.tsx
+
+
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /api/stripe/webhook
+├ ƒ /billing
+├ ƒ /billing/invoices/[number]
+├ ƒ /heads
+├ ƒ /heads/[id]
+├ ƒ /hunts
+├ ƒ /hunts/[id]
+├ ƒ /leads/[id]
+├ ƒ /leads/[id]/credit-interest
+├ ƒ /leads/[id]/report
+├ ƒ /login
+├ ƒ /login/2fa
+├ ƒ /logout
+├ ƒ /opt-out
+├ ƒ /settings/security
+├ ƒ /signup
+├ ƒ /watch
+├ ƒ /watch/alerts
+├ ƒ /watch/moves
+├ ƒ /watch/reports
+└ ƒ /watch/reports/[id]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+----- end -----
+finished: 2026-12-23T08:03:59Z
+exit code: 0
+</pre><h3>npx tsx src/cli.ts e2e:mock --no-pdf</h3><p class="muted">5 redaction(s), each marked in the text.</p><pre tabindex="0" aria-label="Output of base-e2e-mock">command:  npx tsx src/cli.ts e2e:mock --no-pdf
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:09:19Z
+node:     v25.9.0
+----- output -----
+Mock end-to-end run (workspace w_7771b4f2-af36-4ba0-b6f2-963f2f05d96b)
+  sign up: a: workspace w_7771b4f2-af36-4ba0-b6f2-963f2f05d96b, invite-only
+  stripe webhook: a: checkout-head: head granted
+  stripe webhook: a: checkout-starter: subscription recorded (Coins are granted on invoice.paid)
+  stripe webhook: a: invoice-starter-1: 100 coins granted
+  head: a: head_6875cc02 calibrated on 4 companies, approved v1
+  stripe webhook: a: replayed invoice: duplicate event: already processed
+  hunt: standard: [REDACTED: real-company fixture] charged 1, 99000001 charged 1, 99000009 charged 1, 99000012 charged 1
+  hunt: verified: [REDACTED: real-company fixture] upgrade 2, 99000001 upgrade 2, 99000009 upgrade 2, 99000012 upgrade 2
+  hunt: verified: 99000001 duplicate 0, 99000009 duplicate 0, 99000012 duplicate 0, [REDACTED: real-company fixture] duplicate 0
+  sign up: b: workspace w_095f0d6c-c525-42e4-87c6-03dea66771bd, invite-only
+  stripe webhook: b: checkout-head: head granted
+  stripe webhook: b: checkout-starter: subscription recorded (Coins are granted on invoice.paid)
+  stripe webhook: b: invoice-starter-1: 100 coins granted
+  head: b: head_16c14bb7 calibrated on 4 companies, approved v1
+  hunt: verified: [REDACTED: real-company fixture] charged 3, 99000001 charged 3, 99000009 charged 3, 99000012 charged 3
+  reject probe: score 40: reject, 0 Coins
+Coins granted 100, spent 12, balance 88
+Ledger: 1 grants, 8 charges, 9 entries
+Invoices: MH-2026-000001, MH-2026-000002
+Reports: 8 (0 PDF) in [REDACTED: local path]
+  [ok] Starter grants its monthly Coins once
+  [ok] a replayed webhook grants nothing
+  [ok] Standard leads cost the Standard Coins
+  [ok] Verified leads cost the Verified Coins, or the difference on an upgrade
+  [ok] a first Verified delivery costs the full Verified Coins
+  [ok] a lead scored below the reject line is recorded free
+  [ok] delivered rejects (score below 45) are free
+  [ok] a repeat hunt delivers only free duplicates
+  [ok] ledger charges equal the Coins charged on deliveries
+  [ok] balance = granted - spent
+  [ok] one invoice per paid purchase
+  [ok] every delivered lead has an HTML report
+All checks passed
+----- end -----
+finished: 2026-12-23T08:09:38Z
+exit code: 0
+</pre></main></body></html>

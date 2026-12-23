@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>The portal in a real browser</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>The portal in a real browser</h1>
+<dl><dt>Tracker rows</dt><dd>1A.1, 1A.3, 1B.3, 1C.3, Ops.2, Gate</dd><dt>Command</dt><dd><code>bash proofs/portal/run.sh</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:09:19Z</dd></dl>
+<h2>What was tested</h2><p>The built portal in Chrome, in test mode: sign-up, purchase, Head, scan, upgrade and repeat, access by another customer and a signed-out visitor, the emergency stop, and automated accessibility checks on 11 pages.</p>
+<h2>Result</h2><p>The whole journey works. Every address was refused to the other customer and the signed-out visitor. The automated accessibility rules found no problems.</p>
+<h2>Gaps found</h2><ul><li>Another customer&#x27;s Head or hunt address gives a server error (500) instead of &quot;not found&quot;. No data is shown.</li><li>Pages for search, password reset, email verification, members and account closure do not exist.</li><li>Two recommended security headers are not set.</li></ul>
+<h2>What this does not prove</h2><p>One browser on one computer, not a deployed site. It is not a manual accessibility check, a security test or an acceptance.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 21-portal-browser">command:  bash proofs/portal/run.sh
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:09:19Z
+node:     v25.9.0
+----- output -----
+seeded: 2 users with their own workspaces, 1 unused invite
+browser: Chrome 159.0.8154.113
+
+== 1. A customer creates an account and workspace
+   [MET    ] lands on the Heads page, signed in -&gt; /heads
+
+== 2. Buys a Head and a plan (stand-in checkout, no real payment)
+   [MET    ] Head purchase returns to billing
+   [MET    ] plan purchase returns to billing
+   screenshot: 01-billing-after-purchase.png
+
+== 3. Saves a Head, previews and approves it
+   [MET    ] the Head has its own page
+   [MET    ] the Head is approved
+   screenshot: 02-head-approved.png
+   [MET    ] the saved Head is listed when reopened
+
+== 4. Scans at Standard, opens an opportunity
+   screenshot: 03-standard-hunt.png
+   screenshot: 04-lead.png
+   [MET    ] the customer can open their own report -&gt; {&quot;status&quot;:200,&quot;bytes&quot;:18760}
+   [MET    ] the Standard report has no Verified sections
+   Coins before 100, after 98
+
+== 5. Upgrades to Verified, then repeats the same request
+   screenshot: 05-verified-upgrade.png
+   screenshot: 06-verified-repeat.png
+   Coins: 98 -&gt; 94 after the upgrade -&gt; 94 after the repeat
+   [MET    ] the upgrade is charged -&gt; 4
+   [MET    ] the repeat is free -&gt; 0
+   screenshot: 07-ledger.png
+
+== 6. Another customer and a signed-out visitor ask for the same addresses
+   [MET    ] other customer: Head page -&gt; {&quot;status&quot;:500,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] signed out: Head page -&gt; {&quot;status&quot;:&quot;redirect&quot;,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] other customer: hunt page -&gt; {&quot;status&quot;:500,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] signed out: hunt page -&gt; {&quot;status&quot;:&quot;redirect&quot;,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] other customer: lead page -&gt; {&quot;status&quot;:404,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] signed out: lead page -&gt; {&quot;status&quot;:&quot;redirect&quot;,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] other customer: report export -&gt; {&quot;status&quot;:404,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] signed out: report export -&gt; {&quot;status&quot;:401,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] other customer: invoice -&gt; {&quot;status&quot;:404,&quot;shows_customer_A_data&quot;:false}
+   [MET    ] signed out: invoice -&gt; {&quot;status&quot;:401,&quot;shows_customer_A_data&quot;:false}
+   screenshot: 08-other-customer-denied.png
+   [MET    ] an unsigned payment message is refused -&gt; {&quot;status&quot;:400,&quot;body&quot;:&quot;{\&quot;outcome\&quot;:\&quot;Missing Stripe-Signature header\&quot;}&quot;}
+
+== 7. Operations: emergency stop
+   [MET    ] a customer cannot open the operations page -&gt; {&quot;status&quot;:404}
+   [MET    ] operations are asked for a code
+   screenshot: 09-emergency-stop-on.png
+   [MET    ] a new hunt is refused while the stop is on
+   screenshot: 10-hunt-refused.png
+
+== 8. Pages the tracker asks about
+   [NOT MET] /search exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /companies exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /company/99000001 exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /shop exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /forgot-password exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /reset-password exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /verify-email exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /settings exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /settings/members exists -&gt; {&quot;status&quot;:404}
+   [NOT MET] /account/close exists -&gt; {&quot;status&quot;:404}
+   [MET    ] the public opt-out form is accepted
+   screenshot: 11-opt-out.png
+
+== 9. Accessibility in a real browser (axe-core, WCAG 2.2 A and AA rules)
+   [MET    ] sign up: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:27}
+   [MET    ] billing: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:28}
+   [MET    ] head: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:32}
+   [MET    ] heads: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:28}
+   [MET    ] hunt: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:26}
+   [MET    ] lead: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:27}
+   [MET    ] log in: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:27}
+   [MET    ] two-step login: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:27}
+   [MET    ] operations: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:25}
+   [MET    ] opt out: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:27}
+   [MET    ] security: no problems found -&gt; {&quot;problems&quot;:[],&quot;passed&quot;:22}
+   [MET    ] no script errors on the customer pages -&gt; []
+
+== 10. Response headers
+   [NOT MET] content-security-policy is set -&gt; missing
+   [NOT MET] strict-transport-security is set -&gt; missing
+   [MET    ] x-content-type-options is set -&gt; nosniff
+   [MET    ] x-frame-options is set -&gt; SAMEORIGIN
+   [MET    ] referrer-policy is set -&gt; same-origin
+
+RESULT: 40 check(s) met, 12 not met
+----- end -----
+finished: 2026-12-23T08:10:09Z
+exit code: 0
+</pre><h2>Screenshots</h2><figure><img src="screens/01-billing-after-purchase.png" alt="Billing after two stand-in purchases" loading="lazy"><figcaption>Billing after two stand-in purchases</figcaption></figure><figure><img src="screens/02-head-approved.png" alt="An approved Head. The black bar hides the one real company in the test data" loading="lazy"><figcaption>An approved Head. The black bar hides the one real company in the test data</figcaption></figure><figure><img src="screens/03-standard-hunt.png" alt="Standard hunt, 1 Coin a lead" loading="lazy"><figcaption>Standard hunt, 1 Coin a lead</figcaption></figure><figure><img src="screens/04-lead.png" alt="A lead and its report (invented company)" loading="lazy"><figcaption>A lead and its report (invented company)</figcaption></figure><figure><img src="screens/05-verified-upgrade.png" alt="Verified upgrade, 2 Coins a lead" loading="lazy"><figcaption>Verified upgrade, 2 Coins a lead</figcaption></figure><figure><img src="screens/06-verified-repeat.png" alt="The same request again, no charge" loading="lazy"><figcaption>The same request again, no charge</figcaption></figure><figure><img src="screens/07-ledger.png" alt="The Coin ledger after the journey" loading="lazy"><figcaption>The Coin ledger after the journey</figcaption></figure><figure><img src="screens/08-other-customer-denied.png" alt="What another customer sees at the lead&#x27;s address" loading="lazy"><figcaption>What another customer sees at the lead&#x27;s address</figcaption></figure><figure><img src="screens/09-emergency-stop-on.png" alt="Emergency stop on, operations page" loading="lazy"><figcaption>Emergency stop on, operations page</figcaption></figure><figure><img src="screens/10-hunt-refused.png" alt="A new hunt is refused while the stop is on" loading="lazy"><figcaption>A new hunt is refused while the stop is on</figcaption></figure><figure><img src="screens/11-opt-out.png" alt="The public opt-out form" loading="lazy"><figcaption>The public opt-out form</figcaption></figure></main></body></html>

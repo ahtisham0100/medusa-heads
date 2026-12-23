@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Retention, closure and rights requests</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Retention, closure and rights requests</h1>
+<dl><dt>Tracker rows</dt><dd>1A.7</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/09-closure-retention.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:06Z</dd></dl>
+<h2>What was tested</h2><p>The retention clean-up on temporary, invented data. It also looks for account closure and rights workflows.</p>
+<h2>Result</h2><p>The clean-up is a dry run by default. When applied, it deletes only what is past its date.</p>
+<h2>Gaps found</h2><ul><li>Account closure, data export, correction and erasure do not exist.</li><li>Rights requests are not recorded with a due date.</li><li>After a company opts out, a report already stored about it stays available.</li></ul>
+<h2>What this does not prove</h2><p>It was not run on real data. Retention periods are assumptions in config.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 09-closure-retention">command:  npx tsx proofs/scripts/09-closure-retention.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:06Z
+node:     v25.9.0
+----- output -----
+
+== Retention: what is past its keep-by date (temporary folder and database, invented data)
+   days kept: {&quot;contacts&quot;:365,&quot;api_bench_raw&quot;:90,&quot;recorded_fixtures&quot;:90,&quot;runs&quot;:180,&quot;watch&quot;:400}
+   what              | past_date | keep_days
+   contacts          | 1         | 365      
+   api_bench_raw     | 0         | 90       
+   recorded_fixtures | 0         | 90       
+   runs              | 1         | 180      
+   [MET    ] the default is a dry run that deletes nothing
+   [MET    ] with apply, only what is past its date is deleted -&gt; {&quot;deleted&quot;:2,&quot;contacts_left&quot;:[&quot;99000009&quot;]}
+
+== A company asks to be left out after a report was delivered
+   [NOT MET] reports already stored about that company are removed -&gt; the stored report can still be opened by the customer who bought it
+
+== Closing an account and answering a rights request
+   [NOT MET] a service exists to close an account or workspace -&gt; []
+   [NOT MET] a service exists to export the data held on a person -&gt; []
+   [NOT MET] a service exists to correct or erase the data held on a person -&gt; []
+   [NOT MET] rights requests are recorded with a due date -&gt; []
+
+RESULT: 2 check(s) met, 5 not met
+----- end -----
+finished: 2026-12-23T08:08:24Z
+exit code: 0
+</pre></main></body></html>

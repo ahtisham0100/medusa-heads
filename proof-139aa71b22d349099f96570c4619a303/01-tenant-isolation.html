@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Tenant isolation</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Tenant isolation</h1>
+<dl><dt>Tracker rows</dt><dd>1A.3</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/01-tenant-isolation.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:07:20Z</dd></dl>
+<h2>What was tested</h2><p>Two customers, A and B. B, a signed-out visitor and a person who belongs to both workspaces ask for A&#x27;s Head, hunt, leads, report files, notes, refunds, Coins, invoices and Watch digest through the portal&#x27;s services.</p>
+<h2>Result</h2><p>Every request from the wrong workspace was refused, and A&#x27;s data stayed unchanged.</p>
+<h2>Gaps found</h2><ul><li>A person who belongs to two workspaces cannot switch between them. The session is tied to one, and the other cannot be reached.</li></ul>
+<h2>What this does not prove</h2><p>It does not prove isolation on a production Postgres server, or row-level security in the database (there is none; each service checks the workspace). The same addresses are tested in a browser in proof 21.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 01-tenant-isolation">command:  npx tsx proofs/scripts/01-tenant-isolation.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:07:20Z
+node:     v25.9.0
+----- output -----
+
+== Set up workspace A (owns everything) and workspace B (a different customer)
+   A holds: {&quot;heads&quot;:1,&quot;hunt&quot;:&quot;done&quot;,&quot;leads&quot;:3,&quot;coins&quot;:91,&quot;feedback&quot;:&quot;requested&quot;,&quot;watch_competitor&quot;:&quot;ACME PROJECTION LTD&quot;}
+
+== Control: A can open its own lead report
+   A opens report (bytes): 27913
+
+== B asks for A&#x27;s records by id, through every service the pages and routes use
+   [MET    ] open Head -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+   [MET    ] edit Head -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+   [MET    ] run calibration -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+   [MET    ] mark a calibration lead -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+   [MET    ] approve Head -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+   [MET    ] start a hunt on the Head -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+   [MET    ] open hunt -&gt; refused: NOT_FOUND (HTTP 404) No such hunt
+   [MET    ] list hunt results -&gt; refused: NOT_FOUND (HTTP 404) No such hunt
+   [MET    ] download report (JSON) -&gt; refused: NOT_FOUND (HTTP 404) No such lead
+   [MET    ] download report (HTML) -&gt; refused: NOT_FOUND (HTTP 404) No such lead
+   [MET    ] add or change a note on the lead -&gt; refused: NOT_FOUND (HTTP 404) No such lead
+   [MET    ] approve a refund -&gt; refused: FORBIDDEN (HTTP 403) Operations only
+   [MET    ] open the operations cost view -&gt; refused: FORBIDDEN (HTTP 403) Operations only
+   [MET    ] B&#x27;s Head list holds only B&#x27;s Head
+   [MET    ] A&#x27;s note is unchanged
+
+== Coins and invoices
+   [MET    ] B&#x27;s balance is untouched by A&#x27;s grant and charges -&gt; 0
+   [MET    ] B&#x27;s ledger holds none of A&#x27;s entries
+   [MET    ] B&#x27;s invoice list holds none of A&#x27;s invoices -&gt; {&quot;a&quot;:1,&quot;b&quot;:1}
+
+== Competitor Watch
+   [MET    ] remove A&#x27;s competitor -&gt; refused: NOT_FOUND (HTTP 404) No such competitor
+   [MET    ] download A&#x27;s Watch digest -&gt; refused: NOT_FOUND (HTTP 404) Not found
+   [MET    ] B&#x27;s Watch list is empty
+
+== No session, and a made-up session
+   [MET    ] no session -&gt; refused: UNAUTHENTICATED (HTTP 401) Log in first
+   [MET    ] made-up session token -&gt; refused: UNAUTHENTICATED (HTTP 401) Log in first
+
+== A person who belongs to both workspaces
+   the session is bound to one workspace: B
+   [MET    ] can open the Head of the workspace the session is bound to
+   [MET    ] cannot reach the other workspace from the same session -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+   [NOT MET] the portal services include one to choose or switch workspace -&gt; {&quot;services&quot;:74,&quot;about_workspaces&quot;:[]}
+
+RESULT: 25 check(s) met, 1 not met
+----- end -----
+finished: 2026-12-23T08:07:41Z
+exit code: 0
+</pre></main></body></html>

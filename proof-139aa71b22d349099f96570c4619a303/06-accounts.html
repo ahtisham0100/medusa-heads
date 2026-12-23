@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Registration, two-step login and recovery</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Registration, two-step login and recovery</h1>
+<dl><dt>Tracker rows</dt><dd>1A.1, 1A.7</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/06-accounts.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:07:42Z</dd></dl>
+<h2>What was tested</h2><p>Invitation sign-up, password rules, two-step login, recovery codes, lockout, log-out and session length. It also looks for reset, email verification and revocation.</p>
+<h2>Result</h2><p>Invitation sign-up, two-step login, single-use recovery codes, lockout and log-out work.</p>
+<h2>Gaps found</h2><ul><li>Open registration is switched off.</li><li>Email verification, password reset, password change and ending all sessions do not exist.</li><li>Logins and lockouts are not in the audit log.</li></ul>
+<h2>What this does not prove</h2><p>It does not prove email delivery (no mail service is connected) or behaviour on a public server.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 06-accounts">command:  npx tsx proofs/scripts/06-accounts.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:07:42Z
+node:     v25.9.0
+----- output -----
+
+== Registration
+   open sign-up switch: false
+   [MET    ] sign up without an invite -&gt; refused: INVITE_REQUIRED (HTTP 400) Sign-up needs a valid invite code during the beta
+   [MET    ] sign up with a short password -&gt; refused: PASSWORD_WEAK (HTTP 400) Use at least 12 characters
+   [MET    ] sign up with an invite creates a user and a workspace
+   [MET    ] use the invite twice -&gt; refused: INVITE_REQUIRED (HTTP 400) Sign-up needs a valid invite code during the beta
+
+== Email verification
+   columns on the user table: [&quot;id&quot;,&quot;email&quot;,&quot;password_hash&quot;,&quot;role&quot;,&quot;totp_sealed&quot;,&quot;totp_enabled&quot;,&quot;totp_last_step&quot;,&quot;failed_attempts&quot;,&quot;locked_until&quot;,&quot;created_at&quot;]
+   messages sent at sign-up: 0
+   [NOT MET] the email address is verified before use -&gt; no verified flag, and no message was sent
+   [MET    ] the new account can log in at once
+
+== Two-step login and recovery codes
+   [MET    ] turn on with a wrong code -&gt; refused: 2FA_CODE (HTTP 400) That code is not valid
+   recovery codes issued (values not printed): 10
+   [MET    ] act with the password only -&gt; refused: 2FA_REQUIRED (HTTP 401) Enter your authentication code
+   [MET    ] the app code completes login
+   [MET    ] reuse the same app code -&gt; refused: 2FA_CODE (HTTP 401) That code is not valid
+   [MET    ] a recovery code completes login
+   [MET    ] reuse the same recovery code -&gt; refused: 2FA_CODE (HTTP 401) That code is not valid
+
+== Lockout
+   [MET    ] log in after five wrong passwords, even with the right one -&gt; refused: LOCKED (HTTP 429) Too many failed attempts: try again later
+   [MET    ] the lock lifts after 15 minutes
+
+== Sessions
+   [MET    ] logging out ends that session
+   [MET    ] other sessions of the same person stay open
+   [MET    ] a session ends by itself after 14 days
+   [NOT MET] a service exists to reset a forgotten password -&gt; []
+   [NOT MET] a service exists to change a password -&gt; []
+   [NOT MET] a service exists to end all sessions (session revocation) -&gt; []
+   [NOT MET] a service exists to verify an email address -&gt; []
+   (the names above come from the list of services the web pages can call)
+   (no rows)
+   [NOT MET] sign-up, login, lockout or two-step changes are in the audit log
+
+RESULT: 16 check(s) met, 6 not met
+----- end -----
+finished: 2026-12-23T08:08:04Z
+exit code: 0
+</pre></main></body></html>

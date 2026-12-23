@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Payment path</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Payment path</h1>
+<dl><dt>Tracker rows</dt><dd>1B.5</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/11-payment-path.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:06Z</dd></dl>
+<h2>What was tested</h2><p>Signed test payment messages, forged and live ones, refund, dispute and failed-payment messages, and a checkout request to a stand-in.</p>
+<h2>Result</h2><p>Payments are recorded once with numbered invoices. A wrong amount grants nothing and raises an alert. Forged messages, live messages and live keys are refused.</p>
+<h2>Gaps found</h2><ul><li>Money refunds, disputes, failed renewals and expired checkouts are ignored.</li><li>Pressing Buy twice makes two separate checkouts.</li></ul>
+<h2>What this does not prove</h2><p>Nothing was sent to Stripe, because no test keys were supplied. A staging transaction is not evidenced.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 11-payment-path">command:  npx tsx proofs/scripts/11-payment-path.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:06Z
+node:     v25.9.0
+----- output -----
+
+== 1. Test payment events through the real handler (no contact with Stripe)
+   checkout-starter: subscription recorded (Coins are granted on invoice.paid)
+   invoice-starter-1: 100 coins granted
+   invoice-starter-1: duplicate event: already processed
+   checkout-head: head granted
+   checkout-head: duplicate event: already processed
+   checkout-head-wrong-amount: amount mismatch: nothing granted
+   product      | amount_pence | status   | invoice_number
+   plan:starter | 4900         | paid     | MH-2026-000001
+   head         | 1999         | paid     | MH-2026-000002
+   head         | 100          | mismatch | null          
+   [MET    ] two purchases give two numbered invoices; the wrong amount gives none
+   [MET    ] Coins were granted once -&gt; 100
+   [MET    ] the wrong amount raised an alert
+
+== 2. Events that must be refused
+   [MET    ] a wrong signature is refused -&gt; No matching signature
+   [MET    ] a live-mode event is refused -&gt; live-mode event refused (test mode only)
+
+== 3. Payment problems a live shop must handle
+   [NOT MET] charge.refunded is acted on -&gt; ignored: charge.refunded
+   [NOT MET] charge.dispute.created is acted on -&gt; ignored: charge.dispute.created
+   [NOT MET] invoice.payment_failed is acted on -&gt; ignored: invoice.payment_failed
+   [NOT MET] checkout.session.expired is acted on -&gt; ignored: checkout.session.expired
+
+== 4. Going live
+   [MET    ] a live key is refused -&gt; refused: STRIPE_KEY_REFUSED Live Stripe key refused: payments are in test mode (gates.live_payments is false)
+   live payments switch: false
+   building a test checkout request against a stand-in: {&quot;result&quot;:&quot;ALLOWED&quot;,&quot;address&quot;:&quot;https://api.stripe.com/v1/checkout/sessions&quot;}
+   [NOT MET] pressing Buy twice sends Stripe the same request key, so only one checkout is made -&gt; {&quot;requests&quot;:2,&quot;different_keys&quot;:2}
+   No request has ever been sent to Stripe from this code: no test keys were supplied. A staging transaction is not evidenced.
+
+RESULT: 6 check(s) met, 5 not met
+----- end -----
+finished: 2026-12-23T08:08:23Z
+exit code: 0
+</pre></main></body></html>

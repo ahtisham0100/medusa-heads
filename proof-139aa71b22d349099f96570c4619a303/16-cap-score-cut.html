@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Scan cap, score floor and top-30% cut</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Scan cap, score floor and top-30% cut</h1>
+<dl><dt>Tracker rows</dt><dd>1C.2</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/16-cap-score-cut.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:27Z</dd></dl>
+<h2>What was tested</h2><p>40 invented companies of mixed strength, then 10 weak ones, with counts and reasons. Then a hunt limited to 2 leads.</p>
+<h2>Result</h2><p>Both rules apply, in order: the top-30% cut first, then the floor of 45. A lead must pass both.</p>
+<h2>Gaps found</h2><ul><li>20 companies scoring 45 or more were dropped by the cut.</li><li>Ties at the cut line all pass, so 14 were kept where 30% would be 12.</li><li>Only delivery is capped. All 40 companies were looked up to deliver 2.</li></ul>
+<h2>What this does not prove</h2><p>It records what the code does. It does not decide which rule should govern.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 16-cap-score-cut">command:  npx tsx proofs/scripts/16-cap-score-cut.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:27Z
+node:     v25.9.0
+----- output -----
+
+== Rules in config
+   top share kept: 0.3
+   grade floors: {&quot;a&quot;:75,&quot;b&quot;:60,&quot;c&quot;:45,&quot;cap_unproven_at&quot;:&quot;B&quot;}
+   charging floor: 45
+
+== 1. 40 invented companies of mixed strength
+   counts: {&quot;found&quot;:40,&quot;in_head&quot;:40,&quot;passed_checks&quot;:40,&quot;website_read&quot;:39,&quot;delivered&quot;:14}
+   outcomes: {&quot;below_cut&quot;:25,&quot;delivered&quot;:14,&quot;unfound&quot;:1}
+   cut line: 64.7
+   company  | score | grade  | outcome   | reason                                                                           
+   99100001 | 58.3  | C      | below_cut | score 58.3 below the cut at 64.7                                                 
+   99100002 | 69.9  | B      | delivered | grade B, still active on 2026-11-23                                              
+   99100003 | 63.6  | B      | below_cut | score 63.6 below the cut at 64.7                                                 
+   99100005 | 53    | C      | below_cut | score 53 below the cut at 64.7                                                   
+   99100006 | 64.7  | B      | delivered | grade B, still active on 2026-11-23                                              
+   99100009 | 80    | B      | unfound   | no domain proven by the registered number (guess and web search (mock) follow-up)
+   99100010 | 59.3  | C      | below_cut | score 59.3 below the cut at 64.7                                                 
+   99100036 | 41.5  | reject | below_cut | score 41.5 below the cut at 64.7                                                 
+   [MET    ] some companies above 45 are dropped by the top-30% cut -&gt; 20
+   [MET    ] ties at the cut line all pass, so more than 30% can be kept -&gt; {&quot;read&quot;:39,&quot;thirty_percent&quot;:12,&quot;kept&quot;:14}
+
+== 2. 10 weak companies only
+   outcomes: {&quot;rejected_grade&quot;:10}
+   company  | score | grade  | outcome        | reason                                          
+   99100001 | 19.5  | reject | rejected_grade | score 19.5 is below grade C: rejected, no charge
+   99100002 | 19.5  | reject | rejected_grade | score 19.5 is below grade C: rejected, no charge
+   [MET    ] a company inside the top 30% but under 45 is rejected free
+
+== 3. Which rule governs?
+   Both apply, in this order: the top-30% cut first, then the floor of 45. A lead must pass both. No document in the repository says which should win.
+
+== 4. Scan cap
+   [MET    ] delivery stops at the number asked for -&gt; max leads reached
+   supplier calls made to deliver 2 leads: {&quot;accounts&quot;:40,&quot;psc&quot;:40,&quot;page_fetch&quot;:280,&quot;freshness&quot;:12}
+   [NOT MET] there is a cap on how many companies are scanned -&gt; {&quot;asked_for&quot;:2,&quot;companies_scanned&quot;:40}
+
+RESULT: 4 check(s) met, 1 not met
+----- end -----
+finished: 2026-12-23T08:08:46Z
+exit code: 0
+</pre></main></body></html>

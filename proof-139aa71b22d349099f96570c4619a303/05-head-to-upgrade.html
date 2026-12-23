@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Head-to-upgrade journey</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Head-to-upgrade journey</h1>
+<dl><dt>Tracker rows</dt><dd>1C.3</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/05-head-to-upgrade.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:07:42Z</dd></dl>
+<h2>What was tested</h2><p>A customer buys a Head and a plan, scans at Standard, upgrades to Verified, and sends the same request again.</p>
+<h2>Result</h2><p>Standard costs 1 Coin a lead, the upgrade costs the 2-Coin difference, and the repeat costs nothing. A Coin budget and an empty wallet both stop the hunt.</p>
+<h2>Gaps found</h2><ul><li>A customer cannot pick one opportunity and upgrade only that one. The upgrade is a second hunt over the whole Head.</li><li>The Coin budget is optional, and no total is confirmed before the hunt starts.</li></ul>
+<h2>What this does not prove</h2><p>It runs on invented companies and does not prove a real payment.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 05-head-to-upgrade">command:  npx tsx proofs/scripts/05-head-to-upgrade.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:07:42Z
+node:     v25.9.0
+----- output -----
+
+== 1. Create a workspace, buy and save a Head, scan at Standard
+   plan payment: 100 coins granted
+   Heads: [{&quot;name&quot;:&quot;UK home-cinema and AV retailers&quot;,&quot;status&quot;:&quot;approved&quot;,&quot;version&quot;:1}]
+   company  | level    | score | grade | outcome | coins
+   99000001 | standard | 96.8  | A     | charged | 1    
+   99000009 | standard | 68.6  | B     | charged | 1    
+   99000012 | standard | 68.6  | B     | charged | 1    
+   balance: 97
+
+== 2. Upgrade: a Verified hunt on the same Head
+   company  | level    | score | grade | outcome | coins
+   99000001 | verified | 96.8  | A     | upgrade | 2    
+   99000009 | verified | 68.6  | B     | upgrade | 2    
+   99000012 | verified | 68.6  | B     | upgrade | 2    
+   [MET    ] each lead already held at Standard costs only the 2-Coin difference -&gt; {&quot;upgrade&quot;:3}
+
+== 3. The same request again
+   company  | level    | score | grade | outcome   | coins
+   99000001 | verified | 96.8  | A     | duplicate | 0    
+   99000009 | verified | 68.6  | B     | duplicate | 0    
+   99000012 | verified | 68.6  | B     | duplicate | 0    
+   [MET    ] a repeated request charges nothing -&gt; {&quot;before&quot;:91,&quot;after&quot;:91}
+   [MET    ] the customer still has the report
+   id | type   | bucket | coins | reason                           | refund_of | by    
+   1  | grant  | coins  | 100   | Starter: 100 Coins a month       | null      | stripe
+   2  | charge | coins  | -1    | Standard lead 99000001           | null      | system
+   3  | charge | coins  | -1    | Standard lead 99000009           | null      | system
+   4  | charge | coins  | -1    | Standard lead 99000012           | null      | system
+   5  | charge | coins  | -2    | Verified lead 99000001 (upgrade) | null      | system
+   6  | charge | coins  | -2    | Verified lead 99000009 (upgrade) | null      | system
+   7  | charge | coins  | -2    | Verified lead 99000012 (upgrade) | null      | system
+
+== 4. Limits the customer sets
+   [MET    ] the hunt stops at the Coin budget the customer set -&gt; {&quot;spent&quot;:3,&quot;reason&quot;:&quot;coin budget reached&quot;}
+   [MET    ] with no Coins nothing is delivered -&gt; out of Coins
+   [MET    ] another customer cannot spend on this Head -&gt; refused: NOT_FOUND (HTTP 404) No such Head
+
+== 5. Can the customer pick one opportunity and upgrade only that one?
+   [NOT MET] a service exists to upgrade one chosen lead -&gt; []
+
+RESULT: 6 check(s) met, 1 not met
+----- end -----
+finished: 2026-12-23T08:08:05Z
+exit code: 0
+</pre></main></body></html>

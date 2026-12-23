@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>One company traced from source to report</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>One company traced from source to report</h1>
+<dl><dt>Tracker rows</dt><dd>1A.5</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/08-provenance.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:07:42Z</dd></dl>
+<h2>What was tested</h2><p>Two fields of one invented company: staff count from its accounts, and its website from the web-search supplier. Both are followed through processing into the Standard and Verified exports.</p>
+<h2>Result</h2><p>Value, confidence mark, source and licence are the same at both levels and in the export. A check just before delivery confirms the company is still active.</p>
+<h2>Gaps found</h2><ul><li>Facts carry no read date of their own; the report has one date.</li><li>The portal keeps no master company record and no link back to the raw supplier response.</li></ul>
+<h2>What this does not prove</h2><p>It does not show one record shared between leads and Competitor Watch, which keep separate data. The supplier is a stand-in.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 08-provenance">command:  npx tsx proofs/scripts/08-provenance.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:07:42Z
+node:     v25.9.0
+----- output -----
+
+== 1. Two fields of one invented company (99000012) as the sources return them
+   company register row: {&quot;number&quot;:&quot;99000012&quot;,&quot;name&quot;:&quot;LUMEN DISPLAYS LTD&quot;,&quot;source&quot;:&quot;bulk&quot;,&quot;as_of&quot;:&quot;2026-11-23&quot;}
+   accounts source: employees: {&quot;current&quot;:11,&quot;prior&quot;:10,&quot;prior_period_end&quot;:&quot;2024-05-31&quot;,&quot;concept&quot;:null}
+   web-search supplier: candidate websites: [{&quot;domain&quot;:&quot;lumen-av.co.uk&quot;,&quot;source&quot;:&quot;mock&quot;}]
+
+== 2. After processing
+   employees after the accounts check: {&quot;value&quot;:11,&quot;mark&quot;:&quot;registry&quot;,&quot;prior_value&quot;:10,&quot;note&quot;:null}
+   website: how it was found and proven: {&quot;found_by&quot;:&quot;follow_up&quot;,&quot;method&quot;:&quot;web search (mock)&quot;,&quot;proof&quot;:{&quot;domain&quot;:&quot;lumen-av.co.uk&quot;,&quot;proven&quot;:true,&quot;url&quot;:&quot;https://lumen-av.co.uk/contact&quot;,&quot;snippet&quot;:&quot;Lumen Displays Ltd, company registration 99000012. Call 01223 496 098&quot;,&quot;pages_checked&quot;:2}}
+   freshness check before delivery: {&quot;ok&quot;:true,&quot;action&quot;:&quot;deliver&quot;,&quot;status&quot;:&quot;active&quot;,&quot;reason&quot;:&quot;still active&quot;,&quot;checked_on&quot;:&quot;2026-11-23&quot;}
+
+== 3. In the delivered report, Standard then Verified
+   standard:
+   label         | value          | mark     | source                                                    | licence
+   Average staff | 11             | registry | Filed accounts to 2025-05-31                              | OGL    
+   Website       | lumen-av.co.uk | verified | Registered number shown on https://lumen-av.co.uk/contact | own    
+   [MET    ] the exported standard HTML carries the same values
+   verified:
+   label         | value          | mark     | source                                                    | licence
+   Average staff | 11             | registry | Filed accounts to 2025-05-31                              | OGL    
+   Website       | lumen-av.co.uk | verified | Registered number shown on https://lumen-av.co.uk/contact | own    
+   [MET    ] the exported verified HTML carries the same values
+   [MET    ] the value, mark, source and licence are the same at both levels
+   [MET    ] every fact in the report names a source and a licence -&gt; 39
+   dates on the report: {&quot;data_date&quot;:&quot;2026-11-23&quot;,&quot;generated_on&quot;:&quot;2026-12-06&quot;}
+   [NOT MET] every fact carries its own read date -&gt; {&quot;with_date&quot;:0,&quot;facts&quot;:39}
+
+== 4. Can the report be traced back to the raw supplier response?
+   [NOT MET] the portal database keeps a master company record
+   [NOT MET] a stored lead links to the supplier response or request it came from -&gt; [&quot;id&quot;,&quot;workspace_id&quot;,&quot;company_number&quot;,&quot;level&quot;,&quot;head_id&quot;,&quot;hunt_id&quot;,&quot;score&quot;,&quot;grade&quot;,&quot;outcome&quot;,&quot;coins_charged&quot;,&quot;charge_entry_id&quot;,&quot;report_key&quot;,&quot;idempotency_key&quot;,&quot;created_at&quot;]
+   workspace: one test workspace
+   Competitor Watch uses its own company data file, so sharing one record between Watch and leads is not shown here.
+
+RESULT: 4 check(s) met, 3 not met
+----- end -----
+finished: 2026-12-23T08:08:03Z
+exit code: 0
+</pre></main></body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Backup and restore</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Backup and restore</h1>
+<dl><dt>Tracker rows</dt><dd>Ops.3, 1A.7</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/20-backup-restore.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:48Z</dd></dl>
+<h2>What was tested</h2><p>A database with customers, Heads, purchases, Coins and a Challenge is backed up and restored into an empty one. Every row of every table is compared, then the copy is used.</p>
+<h2>Result</h2><p>All 35 tables are identical, including Coins, Heads and entitlements. The customer can log in, and a repeat hunt charges nothing.</p>
+<h2>Gaps found</h2><ul><li>Report files are not in the backup.</li><li>The built-in drill does not compare entitlements or Challenges.</li><li>The drill does not work on a production-type database.</li></ul>
+<h2>What this does not prove</h2><p>It uses the development database. A production backup does not exist yet.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 20-backup-restore">command:  npx tsx proofs/scripts/20-backup-restore.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:48Z
+node:     v25.9.0
+----- output -----
+
+== 1. A database with customers, Heads, purchases, leads and Coins (invented data)
+
+== 2. Back up, restore into a new empty database, compare every row of every table
+   backup: {&quot;bytes&quot;:4772043,&quot;taken_on&quot;:&quot;2026-12-23&quot;}
+   table             | rows | restored_rows | before       | after        | same
+   app_user          | 2    | 2             | dc00e48b08fe | dc00e48b08fe | true
+   audit_log         | 1    | 1             | 606bdba5112c | 606bdba5112c | true
+   calibration       | 2    | 2             | 94df51a838cf | 94df51a838cf | true
+   challenge         | 1    | 1             | 1b26d7a96325 | 1b26d7a96325 | true
+   coin_ledger       | 9    | 9             | d40e3b16ec05 | d40e3b16ec05 | true
+   cost_event        | 24   | 24            | dabd97a59c7c | dabd97a59c7c | true
+   delivery          | 6    | 6             | 58df25d281fd | 58df25d281fd | true
+   head              | 2    | 2             | f86ae2ee377e | f86ae2ee377e | true
+   head_entitlement  | 2    | 2             | ea0409428bf5 | ea0409428bf5 | true
+   hunt              | 2    | 2             | 41843b66e622 | 41843b66e622 | true
+   invite            | 2    | 2             | 3499085fb97a | 3499085fb97a | true
+   job               | 2    | 2             | 013f2ec63af7 | 013f2ec63af7 | true
+   membership        | 2    | 2             | 09aea56681ed | 09aea56681ed | true
+   purchase          | 4    | 4             | 94cb92b0bafb | 94cb92b0bafb | true
+   schema_migrations | 4    | 4             | ab88b44edc8f | ab88b44edc8f | true
+   stripe_event      | 5    | 5             | 072c8716dd06 | 072c8716dd06 | true
+   subscription      | 1    | 1             | 3a2bbb483f1a | 3a2bbb483f1a | true
+   suppression       | 1    | 1             | 6ddf90837bd9 | 6ddf90837bd9 | true
+   user_session      | 2    | 2             | e2f436b81fb0 | e2f436b81fb0 | true
+   workspace         | 2    | 2             | 02730785907a | 02730785907a | true
+   [MET    ] every table is identical, including Coins, Heads and entitlements -&gt; {&quot;tables&quot;:35}
+
+== 3. Does the restored copy work?
+   [MET    ] the customer can log in and sees the Head
+   [MET    ] the balances match -&gt; {&quot;coins&quot;:91,&quot;challenge&quot;:10}
+   [MET    ] the ledger is still append-only -&gt; refused: P0001 coin_ledger is append-only
+   [MET    ] a repeat hunt on the restored copy charges nothing -&gt; {&quot;duplicate&quot;:3}
+
+== 4. Is everything in the backup?
+   [NOT MET] report files are restored with the database -&gt; report files are kept outside the database and are not part of the backup
+
+== 5. The built-in drill on the operations page
+   drill: {&quot;ok&quot;:true,&quot;compares&quot;:[&quot;workspace&quot;,&quot;app_user&quot;,&quot;coin_ledger&quot;,&quot;delivery&quot;,&quot;purchase&quot;,&quot;head&quot;,&quot;hunt&quot;,&quot;suppression&quot;,&quot;contact_vault&quot;]}
+   [NOT MET] the drill also compares entitlements and Challenges
+   [NOT MET] the drill works on a production-type database -&gt; {&quot;reason&quot;:&quot;production drill uses pg_dump/pg_restore; not run in this build&quot;}
+
+RESULT: 5 check(s) met, 3 not met
+----- end -----
+finished: 2026-12-23T08:09:17Z
+exit code: 0
+</pre></main></body></html>

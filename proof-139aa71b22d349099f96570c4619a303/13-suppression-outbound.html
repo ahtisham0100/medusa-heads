@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Opt-out, suppression and outbound</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Opt-out, suppression and outbound</h1>
+<dl><dt>Tracker rows</dt><dd>1B.6</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/13-suppression-outbound.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:06Z</dd></dl>
+<h2>What was tested</h2><p>Opt-outs by company number, website and email, followed by new hunts, previews and Watch checks. It also searches for any code that could send outreach.</p>
+<h2>Result</h2><p>An opt-out by company number stops delivery and pauses Watch. No code sends messages to leads.</p>
+<h2>Gaps found</h2><ul><li>An opt-out by website does not stop delivery of that company.</li><li>An opted-out email address still appears in Standard reports.</li><li>The free preview still shows an opted-out company.</li><li>There is no outreach sender, and no gate that would block one.</li></ul>
+<h2>What this does not prove</h2><p>It does not show that any legal requirement is met. Those belong to the outreach compliance gate.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 13-suppression-outbound">command:  npx tsx proofs/scripts/13-suppression-outbound.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:06Z
+node:     v25.9.0
+----- output -----
+
+== 1. A company opts out by registration number
+   [MET    ] before: it is delivered
+   [MET    ] after: it is not delivered in the next hunt
+   [NOT MET] after: it is left out of the free preview too -&gt; [&quot;99000001&quot;,&quot;99000009&quot;,&quot;99000012&quot;]
+
+== 2. A company opts out by website address
+   [NOT MET] it is not delivered to a new customer afterwards -&gt; {&quot;still_delivered&quot;:&quot;99000001&quot;,&quot;outcome&quot;:&quot;charged&quot;,&quot;coins&quot;:1}
+
+== 3. Someone opts out by email address
+   [NOT MET] the address is not shown in a Standard report made afterwards
+   [MET    ] the address is not shown in the Contacts section of a Verified report
+
+== 4. Competitor Watch
+   [MET    ] a watched company that opts out is paused at the next check -&gt; paused
+   [MET    ] it cannot be added again -&gt; refused: WATCH_SUPPRESSED (HTTP 400) This company has asked not to be monitored (opt-out list)
+
+== 5. Can the product send outreach?
+   files that send any message: [&quot;portal/admin.ts&quot;,&quot;watch/outputs.ts&quot;]
+   mail connector in use: memory
+   Messages go to operations and to Watch customers only, and are written to a file or memory, not sent.
+   [MET    ] no code sends a message to a lead
+   switches: {&quot;personal_data_release&quot;:false,&quot;supplier_data_release&quot;:false,&quot;opt_out_url&quot;:null,&quot;controller&quot;:&quot;Medusa Heads (legal entity to be confirmed)&quot;}
+   [NOT MET] a sending gate exists that blocks outreach until approvals are recorded -&gt; there is no outreach sender and no gate for one
+
+RESULT: 6 check(s) met, 4 not met
+----- end -----
+finished: 2026-12-23T08:08:26Z
+exit code: 0
+</pre></main></body></html>

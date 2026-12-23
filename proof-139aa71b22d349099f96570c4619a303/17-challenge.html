@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Challenge</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,Helvetica,Arial,sans-serif}main{max-width:960px;margin:0 auto;padding:48px 24px 80px}h1,h2{font-family:Georgia,serif;color:#000;line-height:1.25}h1{font-size:34px;margin:0 0 12px}h2{font-size:21px;margin:36px 0 8px;padding-top:16px;border-top:1px solid #000}p{margin:0 0 12px;max-width:72ch}.muted{color:#595959;font-size:14px}a{color:#000}dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:20px 0}dt{color:#595959}dd{margin:0;overflow-wrap:anywhere}pre{background:#faf7f2;padding:16px;overflow:auto;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #eaeaea}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{background:#000;color:#fff;text-align:left}th,td{padding:8px 10px;border:1px solid #000;vertical-align:top}img{max-width:100%;border:1px solid #000;display:block}figure{margin:0 0 28px}figcaption{color:#595959;font-size:14px;margin-top:6px}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}</style></head><body><main><p class="muted"><a href="index.html">All proofs</a></p><h1>Challenge</h1>
+<dl><dt>Tracker rows</dt><dd>1C.4</dd><dt>Command</dt><dd><code>npx tsx proofs/scripts/17-challenge.ts</code></dd>
+<dt>Code version</dt><dd><code>1d675ee5573aa4d4351368f0f590ef52fb38184b</code>, a local commit. Product code is unchanged from <code>b9f1eed</code>.</dd><dt>Run on</dt><dd>2026-12-23T08:08:27Z</dd></dl>
+<h2>What was tested</h2><p>Buying a Challenge, approving a Head with it, delivering ten Verified leads, and a refund afterwards.</p>
+<h2>Result</h2><p>Exactly ten leads are delivered. The Head becomes owned on the tenth, and no subscription starts.</p>
+<h2>Gaps found</h2><ul><li>A Challenge lead refunded after completion comes back to the account but can never be used.</li><li>The allocation rule is still a proposal and needs agreeing.</li></ul>
+<h2>What this does not prove</h2><p>It does not settle the product rule or test a real payment.</p>
+<h2>Output</h2><p>This is exactly what the run printed. NOT MET marks a requirement the code does not meet.</p><pre tabindex="0" aria-label="Output of 17-challenge">command:  npx tsx proofs/scripts/17-challenge.ts
+commit:   1d675ee5573aa4d4351368f0f590ef52fb38184b
+product code changed since b9f1eed (src apps config fixtures prices scripts): 0 file(s)
+started:  2026-12-23T08:08:27Z
+node:     v25.9.0
+----- output -----
+
+== Rule in config
+   challenge: {&quot;price_gbp&quot;:&quot;(pricing is out of scope)&quot;,&quot;verified_leads&quot;:10,&quot;gift_head_on_completion&quot;:true,&quot;auto_subscribe&quot;:false}
+
+== 1. Buy a Challenge and use it to approve a Head
+   payment event: challenge granted
+   same event again: duplicate event: already processed
+   leads_total | linked_to_head | completed
+   10          | true           | false    
+   [MET    ] the Head is not owned yet
+
+== 2. Deliver
+   first hunt: {&quot;challenge&quot;:4}
+   [MET    ] 4 used, 6 left, no Coins touched -&gt; {&quot;left&quot;:6}
+   second hunt: {&quot;challenge&quot;:6,&quot;duplicate&quot;:4,&quot;ended&quot;:&quot;out of Coins&quot;}
+   leads_total | linked_to_head | completed
+   10          | true           | true     
+   [MET    ] exactly 10 Verified leads are delivered on the Challenge -&gt; 10
+   [MET    ] the Head becomes owned on the tenth lead -&gt; [{&quot;source&quot;:&quot;challenge_gift&quot;}]
+   [MET    ] no subscription is started
+   [MET    ] an eleventh lead is not free -&gt; out of Coins
+
+== 3. A refund on a Challenge lead after the Challenge is complete
+   decision: approved
+   Challenge leads back on the account: 1
+   [NOT MET] the refunded lead can be used -&gt; {&quot;outcomes&quot;:{&quot;duplicate&quot;:10},&quot;ended&quot;:&quot;out of Coins&quot;,&quot;still_unused&quot;:1}
+   id | type   | bucket    | coins | reason                           | refund_of | by    
+   7  | charge | challenge | -1    | Challenge Verified lead 99100018 | null      | system
+   8  | charge | challenge | -1    | Challenge Verified lead 99100022 | null      | system
+   9  | charge | challenge | -1    | Challenge Verified lead 99100024 | null      | system
+   [MET    ] a Standard hunt cannot use Challenge leads -&gt; refused: ERROR not used; ended: out of Coins
+   The allocation rule itself (10 Verified leads, Head given on completion) is marked &quot;proposed&quot; in config, so it still needs agreeing.
+
+RESULT: 7 check(s) met, 1 not met
+----- end -----
+finished: 2026-12-23T08:08:47Z
+exit code: 0
+</pre></main></body></html>

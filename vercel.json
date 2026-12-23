@@ -4,8 +4,12 @@
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!proof-139aa71b22d349099f96570c4619a303).*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "index, follow" }]
+    },
+    {
+      "source": "/proof-139aa71b22d349099f96570c4619a303(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }, { "key": "Referrer-Policy", "value": "no-referrer" }]
     }
   ]
 }
